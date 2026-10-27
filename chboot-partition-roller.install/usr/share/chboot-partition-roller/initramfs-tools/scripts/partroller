@@ -654,28 +654,36 @@ chboot_cp_root_files(){
 		rm -rf "$TAGS_DIR"
 		mkdir -p "$TAGS_DIR"
 	fi
+	# copy all files
 	SOURCE_DIR="${chbmnt}/${CHB_DIR}/${CHB_DATA_DIR}/saved-files"
-	ORPHAN_DIR="${rootmnt}/chboot-orphan-files"
-	mkdir -p "$ORPHAN_DIR"
-	SOURCE_LIST="${chbmnt}/${CHB_DIR}/${CHB_DATA_DIR}/saved-files.list"
-	if _not_empty_dir "${SOURCE_DIR}" && [ -r "$SOURCE_LIST" ] ; then
-
+	if _not_empty_dir "${SOURCE_DIR}" ; then
 		CUR_DIR="$(pwd)"
 		cd ${SOURCE_DIR}
+		cp -a ./ ${rootmnt}/ || rc=$?
+		cd "$CUR_DIR"
+	else
+		return 0
+	fi
 
+	# manage orphan files
+#	ORPHAN_DIR="${rootmnt}/chboot-orphan-files"
+	ORPHAN_DIR="/chboot-orphan-files"
+#	mkdir -p "${rootmnt}/$ORPHAN_DIR"
+	SOURCE_LIST="${chbmnt}/${CHB_DIR}/${CHB_DATA_DIR}/saved-files.list"
+	if [ -r "$SOURCE_LIST" ] ; then
 		# DONE: for each file, check existence of user and group and decide what to do ....
 		while IFS=":" read m u U g G F ; do
 			TARGET_DIR="${ORPHAN_DIR}"
 			CHOWN_DATA=""
-			# copy to rootfs only if user and group exists
 			if _is_local_user "$u" && _is_local_group "$g" ; then
-				TARGET_DIR="${rootmnt}"
-				# use name values for user and group
-				CHOWN_DATA="$u:$g"
+				# use 'name' for user and group to force ownership
+				chroot "${rootmnt}" chown ${u}:${g} "${rootmnt}/$F"
+			else
+				# mv to orphan if user or group does not exists
+				TARGET_DIR="${rootmnt}${ORPHAN_DIR}/${F%/.*}"
+				mkdir -p "$TARGET_DIR"
+				mv "${rootmnt}/$F" ${TARGET_DIR}
 			fi
-			
-			cp -a "./$F" /$TARGET_DIR/ || rc=$?
-			[ -z "$CHOWN_DATA" ] || chown "$CHOWN_DATA" /$TARGET_DIR/$F
 		done < "$SOURCE_LIST"
 		cd "$CUR_DIR"
 
