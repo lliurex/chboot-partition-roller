@@ -654,6 +654,19 @@ chboot_cp_root_files(){
 		rm -rf "$TAGS_DIR"
 		mkdir -p "$TAGS_DIR"
 	fi
+	SOURCE_LIST="${chbmnt}/${CHB_DIR}/${CHB_DATA_DIR}/saved-files.list"
+	DIR_LIST=""
+	# test list of files to copy  and store in DIR_LIST the non existent dirs in target
+	if [ -r "$SOURCE_LIST" ] ; then
+		while IFS=":" read m u U g G F ; do
+			D="${rootmnt}/${F%/*}"
+			while [ ! -d "$D" ] ; do
+				DIR_LIST="$D $DIR_LIST"
+				D="${D%/*}"
+			done
+		done < "$SOURCE_LIST"
+	fi
+	
 	# copy all files
 	SOURCE_DIR="${chbmnt}/${CHB_DIR}/${CHB_DATA_DIR}/saved-files"
 	if _not_empty_dir "${SOURCE_DIR}" ; then
@@ -669,7 +682,6 @@ chboot_cp_root_files(){
 #	ORPHAN_DIR="${rootmnt}/chboot-orphan-files"
 	ORPHAN_DIR="/chboot-orphan-files"
 #	mkdir -p "${rootmnt}/$ORPHAN_DIR"
-	SOURCE_LIST="${chbmnt}/${CHB_DIR}/${CHB_DATA_DIR}/saved-files.list"
 	if [ -r "$SOURCE_LIST" ] ; then
 		# DONE: for each file, check existence of user and group and decide what to do ....
 		while IFS=":" read m u U g G F ; do
@@ -690,6 +702,10 @@ chboot_cp_root_files(){
 	else
 		rc=0
 	fi
+	# remove dirs if empty
+	for d in $DIR_LIST ; do
+		rmdir --ignore-fail-on-non-empty "$d"
+	done
 	return $rc
 }
 
