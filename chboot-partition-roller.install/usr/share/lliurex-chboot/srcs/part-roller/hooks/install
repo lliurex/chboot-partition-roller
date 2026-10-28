@@ -1,6 +1,29 @@
 #!/bin/sh
-# chboot install script for llx25
+# chboot install script for part-roller
+# params: $1 -> self name (part-roller)
+#         $2 -> {CFG_NAME}
 
-# nothing to do
+# Usage from chboot: chbootmgr install part-roller [CFG_NAME]
+
+die(){
+	echo "$1" > &2
+	exit 1
+}
+
+if [ -z "$2" ] ; then
+	# when called from chboot manager with no CFG_NAME parameter
+	# performs install operation of part-roller itself
+
+	# nothig to do at this moment
+	exit 0
+fi
+
+# with CFG_NAME, assume creation of new entry
+CFG_NAME="$2"
+CFG_FILE="/etc/chboot-part-roller/conf.d/${CFG_NAME}.cfg"
+
+[ -r "$CFG_FILE" ] || die "Unable read configuration file '$CFG_FILE'"
+# create entry
+
 exit 0
 
