@@ -1,0 +1,3 @@
+/usr/share/chboot-partition-roller/conf.d/restore-llx25oem.cfg		/etc/chboot-part-roller/conf.d/restore-llx25oem.cfg
+/usr/share/chboot-partition-roller/conf.d/save-llx25oem.cfg		/etc/chboot-part-roller/conf.d/save-llx25oem.cfg
+/usr/share/chboot-partition-roller/conf.d/server-restore-llx25oem.cfg	/etc/chboot-part-roller/conf.d/server-restore-llx25oem.cfg
