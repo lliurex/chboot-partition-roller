@@ -3,6 +3,6 @@
 cat <<EOF
 part-roller does not provide chboot functionality by itself.
 To generate a chboot entry use this command:
-	chbootmgr install part-roller {CFG_NAME}
+        chbootmgr install part-roller {CFG_NAME}
 EOF
 exit 0
