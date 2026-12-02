@@ -1,0 +1,8 @@
+#!/bin/sh
+# chboot mk_grub script for part-roller
+# params: $1 -> {CFG_NAME}
+
+chb-part-roller gengrub "$1" || exit 1
+
+exit 0
+
