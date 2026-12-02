@@ -439,11 +439,21 @@ install_grub(){
 }
 
 check_files(){
+	$CFG_NAME="$1"
+        #CHBOOT_IMG_NAME="$2"
+       	#CHBOOT_URL="$3"
+	
+	# TODO: test grub file, kernel image and initrd file
+	#
+
 	if [ "$CHBOOT_MODE" = 'restore-from-file' ] ; then
 		# verifiy presence of the image file
-		# TODO: include a network test
+		IMG_FILE="/chboot/lliurex-chboot/imgs/$CHBOOT_IMG_NAME"
+		[ -r "$IMG_FILE" ] || return 1
 
 	fi
+	# TODO: include a network test
+	return 0
 }
 
 resolve_host(){
@@ -496,10 +506,7 @@ case "$ACTION" in
 		save_files "$FILE_LIST_FILE" "$CHBOOT_BASE_DIR/data"
 		;;
 	check)
-		if ! check_files "$CHBOOT_BASE_DIR" "$CHBOOT_IMG_NAME" "$CHBOOT_URL" ; then
-			echo "Error in test!" >&2
-			exit 1
-		fi
+		check_files "$CFG_NAME" || error_msg "Error in test!"
 		echo "Test OK"
 		;;
 	*)
