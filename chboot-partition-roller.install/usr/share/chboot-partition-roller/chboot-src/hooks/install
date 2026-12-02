@@ -1,0 +1,6 @@
+#!/bin/sh
+# part-roller dummy script
+cat <<EOF
+Nothing to do
+EOF
+exit 0
