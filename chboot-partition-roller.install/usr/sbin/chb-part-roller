@@ -123,6 +123,8 @@ get_partuuid(){
 }
 
 gen_grub_cfg(){
+	CFG_NAME="$1"
+	shift
 	CHBOOT_DIR="$1"
 	CHBOOT_IMG_NAME="$2"
 	CHBOOT_URL="$3"
@@ -209,7 +211,7 @@ chboot_entry(){
 set timeout=10
 #search --no-floppy --fs-uuid --set=chboot ${CHBOOT_UUID}
 
-menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --class lliurex --class gnu-linux --class gnu --class os \$menuentry_id_option 'gnulinux-${KERNEL_VERSION}-advanced-${ROOT_UUID}' {
+menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --id "$CFG_NAME" --class lliurex --class gnu-linux --class gnu --class os \$menuentry_id_option 'gnulinux-${KERNEL_VERSION}-advanced-${ROOT_UUID}' {
         # recordfail
         # load_video
         # gfxmode \$linux_gfx_mode
@@ -503,7 +505,7 @@ case "$ACTION" in
 		install_boot_files "$CHBOOT_BASE_DIR/boot" || error_msg "Unable to install vmlinuz and initrd files in $CHBOOT_BASE_DIR/boot"
 		;;
 	gengrub)
-		gen_grub_cfg "$CHBOOT_BASE_DIR" "$CHBOOT_IMG_NAME" "$CHBOOT_URL" || error_msg "Unable to generate grub.cfg file in $CHBOOT_BASE_DIR"
+		gen_grub_cfg "$CFG_NAME" "$CHBOOT_BASE_DIR" "$CHBOOT_IMG_NAME" "$CHBOOT_URL" || error_msg "Unable to generate grub.cfg file in $CHBOOT_BASE_DIR"
 		;;
 	installgrub)
 		install_grub "$CHBOOT_BASE_DIR/boot" || error_msg "Unable to install grub in $CHBOOT_BASE_DIR"
