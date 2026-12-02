@@ -48,5 +48,9 @@ gen_info > "$INFO_FILE"
 chbootmgr create "${CFG_NAME}" /usr/share/chboot-partition-roller/chboot-src "$INFO_FILE"
 rm -f "$INFO_FILE"
 
+# register entry
+
+chb-part-roller register "$CFG_NAME"
+
 exit 0
 

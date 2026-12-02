@@ -1,6 +1,6 @@
 #!/bin/sh
-# part-roller dummy script
-cat <<EOF
-Nothing to do
-EOF
+# part-roller unistall script
+#
+
+chb-part-roller unregister "$1"
 exit 0

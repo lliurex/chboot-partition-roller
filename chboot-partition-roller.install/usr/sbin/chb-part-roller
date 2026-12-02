@@ -47,6 +47,7 @@ INITRAMFS_DIR="/usr/share/chboot-partition-roller/initramfs-tools"
 FILE_LIST_FILE="/usr/share/chboot-partition-roller/saved-files.list"
 FORCE_FILES="/usr/share/chboot-partition-roller/force-files.list"
 
+REGISTERED_SOURCES="/etc/chboot-part-roller/installed-sources"
 
 die(){
 	echo "$1" >&2
@@ -525,7 +526,12 @@ case "$ACTION" in
 			free_dir "$CHBOOT_BASE_DIR/$d"
 		done
 		rm -f "/chboot/lliurex-chboot/imgs/$CHBOOT_IMG_NAME"
-
+		;;
+	register)
+		echo "$CFG_NAME" >> $REGISTERED_SOURCES
+		;;
+	unregister)
+		sed -i "/^${CFG_NAME}$/d" $REGISTERED_SOURCES
 		;;
 	*)
 		usage
