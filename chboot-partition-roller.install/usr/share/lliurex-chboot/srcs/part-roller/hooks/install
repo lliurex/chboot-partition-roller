@@ -10,6 +10,23 @@ die(){
 	exit 1
 }
 
+gen_info(){
+	# TODO: Avoid this quick and dirty hack ...
+	. /etc/chboot-part-roller/conf.d/${CFG_NAME}.cfg
+	DIRECT_URL_TXT=""
+	DOWNLOAD_URL_TXT=""
+	[ -z "$PR_DIRECT_URL_IMG" ] || DIRECT_URL_TXT="DIRECT NETWORK RESTORE URL: $PR_DIRECT_URL_IMG"
+	[ -z "$PR_IMG_DOWNLOAD_URL" ] || DOWNLOAD_URL_TXT="image download URL: $PR_IMG_DOWNLOAD_URL"
+
+	cat << EOF
+Name: ${CFG_NAME} chboot entry
+Description: run chboot part-roller in mode $PR_CHBOOT_MODE
+             using image $PR_IMAGE_FILENAME
+             $DIRECT_URL_TXT
+	     $DOWNLOAD_URL_TXT
+EOF
+}
+
 if [ -z "$2" ] ; then
 	# when called from chboot manager with no CFG_NAME parameter
 	# performs install operation of part-roller itself
@@ -24,6 +41,11 @@ CFG_FILE="/etc/chboot-part-roller/conf.d/${CFG_NAME}.cfg"
 
 [ -r "$CFG_FILE" ] || die "Unable read configuration file '$CFG_FILE'"
 # create entry
+
+INFO_FILE="$(mktemp)"
+gen_info > "$INFO_FILE"
+
+chbootmgr create "${CFG_NAME}" /usr/share/chboot-partition-roller/chboot-src "$INFO_FILE"
 
 exit 0
 
