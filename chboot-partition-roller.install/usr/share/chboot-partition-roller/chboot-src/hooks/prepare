@@ -1,0 +1,12 @@
+#!/bin/sh
+# chboot prepare script for part-roller
+# params: $1 -> {CFG_NAME}
+
+CFG_NAME="$1"
+
+for ACTION in mkinitrd savefiles saveusers ; do
+	chb-part-roller "$ACTION" "$CFG_NAME" || exit 1
+done
+
+exit 0
+
