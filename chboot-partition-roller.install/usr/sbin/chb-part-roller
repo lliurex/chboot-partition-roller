@@ -181,13 +181,19 @@ gen_grub_cfg(){
 		CHBOOT_IMG_OPTION="chb.imgname=$CHBOOT_IMG_NAME"
 	fi
 
-	chboot_entry > "$GRUB_CFG"
+	CHBOOT_MODE_OPTION=""
+	if [ "$CHBOOT_MODE" = 'save-to-file' ] ; then
+		CHBOOT_MODE_OPTION="chb.savepart"
+	fi
+
+	# chboot_entry > "$GRUB_CFG"
 	if [ "$CHBOOT_URL" ] ; then
 		# generate alternative entry
 		CHBOOT_URL_OPTION="chb.url=$CHBOOT_URL"
 		#chboot_entry >>  "$GRUB_CFG"
-		chboot_entry
 	fi
+
+	chboot_entry
 
 	# last check
 	# [ -s "$GRUB_CFG" ] || return 1
@@ -213,7 +219,7 @@ menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --class lliurex --class gnu-linu
         insmod ext2
         search --no-floppy --fs-uuid --set=root ${CHBOOT_UUID}
         echo    'Loading Linux ${KERNEL_VERSION} for CHBOOT part-roller ${CFG_NAME} ...'
-	linux   (\$chboot)${BOOT_PATH}/vmlinuz-${KERNEL_VERSION} root=PARTUUID=${ROOT_PARTUUID} ro boot=partroller chb.ncurses chb.uuid=${ROOT_UUID} chb.efi=UUID=${EFI_UUID} chb.dev=UUID=${CHBOOT_UUID} chb.dir=${CHBOOT_PATH} chb.imgdir=${CHBOOT_IMG_PATH} $CHBOOT_IMG_OPTION $CHBOOT_URL_OPTION net.ifnames=0 rw $vt_handoff
+	linux   (\$chboot)${BOOT_PATH}/vmlinuz-${KERNEL_VERSION} root=PARTUUID=${ROOT_PARTUUID} ro boot=partroller chb.ncurses chb.uuid=${ROOT_UUID} chb.efi=UUID=${EFI_UUID} chb.dev=UUID=${CHBOOT_UUID} chb.dir=${CHBOOT_PATH} chb.imgdir=${CHBOOT_IMG_PATH} $CHBOOT_IMG_OPTION $CHBOOT_MODE_OPTION $CHBOOT_URL_OPTION net.ifnames=0 rw $vt_handoff
         echo    'Loading initial ramdisk ...'
 	initrd  (\$chboot)${BOOT_PATH}/${CHBOOT_INITRD}
 }
