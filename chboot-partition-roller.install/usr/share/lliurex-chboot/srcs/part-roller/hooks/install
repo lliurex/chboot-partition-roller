@@ -46,6 +46,7 @@ INFO_FILE="$(mktemp)"
 gen_info > "$INFO_FILE"
 
 chbootmgr create "${CFG_NAME}" /usr/share/chboot-partition-roller/chboot-src "$INFO_FILE"
+rm -f "$INFO_FILE"
 
 exit 0
 
