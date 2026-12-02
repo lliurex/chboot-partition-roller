@@ -436,6 +436,16 @@ install_grub(){
         grub-install "$GRUB_DEVICE" --efi-directory=/boot/efi --boot-directory="$BOOT_DIR"
 }
 
+resolve_host(){
+	H="$1"
+	if echo "$H" | grep -q '^\([[:digit:]]\{1,3\}\.\)\{3\}[[:digit:]]\{1,3\}$' ; then
+		echo "${H}"
+	else
+		resolvectl -4 --legend=false query "$H" |sed -ne "/^${H}:/{s%^${H}:\s*%%;s%\s.*$%%;p}" 2>/dev/null 
+	fi
+}
+
+
 
 ############
 ### main ###
