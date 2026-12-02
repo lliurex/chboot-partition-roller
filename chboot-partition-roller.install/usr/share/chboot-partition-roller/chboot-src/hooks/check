@@ -1,5 +1,6 @@
 #!/bin/sh
-# part-roller check script
+# chboot check script for part-roller
+# params: $1 -> {CFG_NAME}
 
 chb-part-roller check "$1" || exit 1
 exit 0
