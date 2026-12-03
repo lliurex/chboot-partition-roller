@@ -50,7 +50,10 @@ FORCE_FILES="/usr/share/chboot-partition-roller/force-files.list"
 REGISTERED_SOURCES="/etc/chboot-part-roller/installed-sources"
 
 die(){
-	echo "$1" >&2
+	while [ "$1" ] ; do
+		echo "$1" >&2
+		shift
+	done
 	exit 1
 }
 
@@ -62,7 +65,8 @@ error_msg(){
 }
 
 usage(){
-	die "Usage: $(basename "$0") {check|mkinitrd|gengrub|saveusers|savefiles|freedata|installgrub} CFG_NAME"
+	die "Usage: $(basename "$0") {check|mkinitrd|gengrub|saveusers|savefiles|freedata|installgrub} CFG_NAME" \
+	    "       $(basename "$0") resolve URL"
 }
 
 load_config(){
@@ -477,7 +481,18 @@ resolve_host(){
 	fi
 }
 
-
+resolve_url(){
+	U="$1"
+	P="${U%%://*}"
+	U="${U#*://}"
+	S="${U%%/*}"
+	F=""
+	if echo "$U" | grep -q "/" ; then
+		F="${U#*/}"
+	fi
+	IP="$(resolve_host "$S")"
+	echo "${P}://${IP}/${F}"
+}
 
 ############
 ### main ###
@@ -491,6 +506,12 @@ ACTION="$1"
 
 
 [ "$2" ] || usage
+
+if [ "$ACTION" = "resolve" ] ; then
+	resolve_url "$2"
+	exit 0
+fi
+
 CFG_NAME="$2"
 CHBOOT_BASE_DIR="/chboot/lliurex-chboot/srcs/$2"
 # i.e. /chboot/lliurex-chboot/srcs/part-roller
