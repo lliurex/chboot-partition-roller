@@ -93,7 +93,7 @@ load_config(){
 	[ -z "$PR_CHBOOT_MODE" ] || CHBOOT_MODE="$PR_CHBOOT_MODE"
 	if [ "$PR_CHBOOT_MODE" = "restore-from-url" ] ; then
 		[ "$PR_DIRECT_URL_IMG" ] || error_msg "<PR_DIRECT_URL_IMG> is required for mode '$PR_CHBOOT_MODE'" "$ERR_TITLE"
-		CHBOOT_URL="$PR_DIRECT_URL_IMG"
+		CHBOOT_URL="$(resolve_url "$PR_DIRECT_URL_IMG")"
 	else
 		CHBOOT_URL=""
 	fi
@@ -482,16 +482,24 @@ resolve_host(){
 }
 
 resolve_url(){
-	U="$1"
-	P="${U%%://*}"
-	U="${U#*://}"
-	S="${U%%/*}"
-	F=""
-	if echo "$U" | grep -q "/" ; then
-		F="${U#*/}"
+	u="$1"
+	U="$(echo "$u" |sed -e "s%^(%%;s%)$%%")"
+
+	if echo "$u" |grep -q "^(.*)$" ; then
+		P="${U%%://*}"
+		U="${U#*://}"
+		S="${U%%/*}"
+		F=""
+		if echo "$U" | grep -q "/" ; then
+			F="${U#*/}"
+		fi
+		IP="$(resolve_host "$S")"
+		echo "${P}://${IP}/${F}"
+	else
+		# remove ( 
+		echo "$U"
+
 	fi
-	IP="$(resolve_host "$S")"
-	echo "${P}://${IP}/${F}"
 }
 
 ############
