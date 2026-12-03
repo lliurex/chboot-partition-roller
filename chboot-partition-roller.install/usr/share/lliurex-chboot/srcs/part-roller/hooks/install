@@ -6,7 +6,7 @@
 # Usage from chboot: chbootmgr install part-roller [CFG_NAME]
 
 die(){
-	echo "$1" > &2
+	echo "$1" >&2
 	exit 1
 }
 
