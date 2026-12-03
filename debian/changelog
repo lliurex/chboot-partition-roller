@@ -1,4 +1,4 @@
-chboot-partition-roller (0.3) jammy; urgency=medium
+chboot-partition-roller (0.3) noble; urgency=medium
 
   * Fixed 'restore-from-url' mode
 
