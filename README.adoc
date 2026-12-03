@@ -217,8 +217,10 @@ PR_IMAGE_FILENAME   -> name of the 'target' image file (without path).
                        This is a mandatory setting, so no actions can be performed if empty.
 
 PR_IMG_DOWNLOAD_URL -> URL for downloading the image (optional)
+                       Enclose url between () to force DNS resolution BEFORE booting in chboot mode
 
 PR_DIRECT_URL_IMG   -> image file URL to restore partition from network (optional).
+                       Enclose url between () to force DNS resolution BEFORE booting in chboot mode
                        Leave it blank to disable direct network restore feature.
 
 ```
