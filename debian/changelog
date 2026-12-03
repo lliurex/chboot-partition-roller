@@ -1,4 +1,4 @@
-chboot-partition-roller (0.2) noble; urgency=medium
+chboot-partition-roller (0.2) jammy; urgency=medium
 
   * Minor fixes
 
