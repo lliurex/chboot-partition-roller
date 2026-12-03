@@ -50,7 +50,10 @@ FORCE_FILES="/usr/share/chboot-partition-roller/force-files.list"
 REGISTERED_SOURCES="/etc/chboot-part-roller/installed-sources"
 
 die(){
-	echo "$1" >&2
+	while [ "$1" ] ; do
+		echo "$1" >&2
+		shift
+	done
 	exit 1
 }
 
@@ -62,7 +65,8 @@ error_msg(){
 }
 
 usage(){
-	die "Usage: $(basename "$0") {check|mkinitrd|gengrub|saveusers|savefiles|freedata|installgrub} CFG_NAME"
+	die "Usage: $(basename "$0") {check|mkinitrd|gengrub|saveusers|savefiles|freedata|installgrub} CFG_NAME" \
+	    "       $(basename "$0") resolve URL"
 }
 
 load_config(){
@@ -89,7 +93,7 @@ load_config(){
 	[ -z "$PR_CHBOOT_MODE" ] || CHBOOT_MODE="$PR_CHBOOT_MODE"
 	if [ "$PR_CHBOOT_MODE" = "restore-from-url" ] ; then
 		[ "$PR_DIRECT_URL_IMG" ] || error_msg "<PR_DIRECT_URL_IMG> is required for mode '$PR_CHBOOT_MODE'" "$ERR_TITLE"
-		CHBOOT_URL="$PR_DIRECT_URL_IMG"
+		CHBOOT_URL="$(resolve_url "$PR_DIRECT_URL_IMG")"
 	else
 		CHBOOT_URL=""
 	fi
@@ -477,7 +481,26 @@ resolve_host(){
 	fi
 }
 
+resolve_url(){
+	u="$1"
+	U="$(echo "$u" |sed -e "s%^(%%;s%)$%%")"
 
+	if echo "$u" |grep -q "^(.*)$" ; then
+		P="${U%%://*}"
+		U="${U#*://}"
+		S="${U%%/*}"
+		F=""
+		if echo "$U" | grep -q "/" ; then
+			F="${U#*/}"
+		fi
+		IP="$(resolve_host "$S")"
+		echo "${P}://${IP}/${F}"
+	else
+		# remove ( 
+		echo "$U"
+
+	fi
+}
 
 ############
 ### main ###
@@ -491,6 +514,12 @@ ACTION="$1"
 
 
 [ "$2" ] || usage
+
+if [ "$ACTION" = "resolve" ] ; then
+	resolve_url "$2"
+	exit 0
+fi
+
 CFG_NAME="$2"
 CHBOOT_BASE_DIR="/chboot/lliurex-chboot/srcs/$2"
 # i.e. /chboot/lliurex-chboot/srcs/part-roller
