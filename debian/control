@@ -8,7 +8,7 @@ Homepage: https://github.com/lliurex/chboot-partition-roller
 
 Package: chboot-partition-roller
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, lliurex-chboot (>= 1.9), xz-utils, partclone, e2fsprogs, util-linux, ncurses-base, rsync, systemd
+Depends: ${shlibs:Depends}, ${misc:Depends}, lliurex-chboot (>= 1.9), xz-utils, partclone, e2fsprogs, util-linux, ncurses-base, rsync, systemd-resolved
 Recommends: ncurses-term
 Description:  plugin for lliurex-chboot to restore (and save) the system partition
  using partclone and a compressed image file. The program works in much the same way
