@@ -1,3 +1,9 @@
+chboot-partition-roller (0.3) jammy; urgency=medium
+
+  * Fixed 'restore-from-url' mode
+
+ -- Luis Garcia Gisbert <luisgg@gmail.com>  Thu, 03 Dec 2026 14:00:50 +0100
+
 chboot-partition-roller (0.2) noble; urgency=medium
 
   * Minor fixes
