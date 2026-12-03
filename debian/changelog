@@ -1,3 +1,9 @@
+chboot-partition-roller (0.2) jammy; urgency=medium
+
+  * Minor fixes
+
+ -- Luis Garcia Gisbert <luisgg@gmail.com>  Thu, 03 Dec 2026 01:01:33 +0100
+
 chboot-partition-roller (0.1) jammy; urgency=medium
 
   * First version on jammy 
