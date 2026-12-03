@@ -1,3 +1,9 @@
+chboot-partition-roller (0.4) noble; urgency=medium
+
+  * Use '()' to force DNS resolution in URL parameters
+
+ -- Luis Garcia Gisbert <luisgg@gmail.com>  Thu, 03 Dec 2026 22:04:37 +0100
+
 chboot-partition-roller (0.3) noble; urgency=medium
 
   * Fixed 'restore-from-url' mode
