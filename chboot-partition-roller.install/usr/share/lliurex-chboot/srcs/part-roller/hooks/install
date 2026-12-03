@@ -10,23 +10,13 @@ die(){
 	exit 1
 }
 
-resolve_host(){
-        H="$1"  
-        if echo "$H" | grep -q '^\([[:digit:]]\{1,3\}\.\)\{3\}[[:digit:]]\{1,3\}$' ; then
-                echo "${H}"
-        else    
-                resolvectl -4 --legend=false query "$H" |sed -ne "/^${H}:/{s%^${H}:\s*%%;s%\s.*$%%;p}" 2>/dev/null
-        fi
-}               
-                
- 
 gen_info(){
 	# TODO: Avoid this quick and dirty hack ...
 	. /etc/chboot-part-roller/conf.d/${CFG_NAME}.cfg
 	DIRECT_URL_TXT=""
 	DOWNLOAD_URL_TXT=""
-	[ -z "$PR_DIRECT_URL_IMG" ] || DIRECT_URL_TXT="DIRECT NETWORK RESTORE URL: $PR_DIRECT_URL_IMG"
-	[ -z "$PR_IMG_DOWNLOAD_URL" ] || DOWNLOAD_URL_TXT="image download URL: $PR_IMG_DOWNLOAD_URL"
+	[ -z "$PR_DIRECT_URL_IMG" ] || DIRECT_URL_TXT="DIRECT NETWORK RESTORE URL: $(chb-part-roller resolve "$PR_DIRECT_URL_IMG")"
+	[ -z "$PR_IMG_DOWNLOAD_URL" ] || DOWNLOAD_URL_TXT="image download URL: $(chb-part-roller resolve "$PR_IMG_DOWNLOAD_URL")"
 
 	cat << EOF
 Name: ${CFG_NAME} chboot entry
