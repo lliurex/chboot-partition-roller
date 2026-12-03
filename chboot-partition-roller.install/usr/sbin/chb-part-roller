@@ -88,7 +88,7 @@ load_config(){
 	# use current values
 	[ -z "$PR_CHBOOT_MODE" ] || CHBOOT_MODE="$PR_CHBOOT_MODE"
 	if [ "$PR_CHBOOT_MODE" = "restore-from-url" ] ; then
-		[ "$PR_DIRECT_URL_IMG" ] error_msg "<PR_DIRECT_URL_IMG> is required for mode '$PR_CHBOOT_MODE'" "$ERR_TITLE"
+		[ "$PR_DIRECT_URL_IMG" ] || error_msg "<PR_DIRECT_URL_IMG> is required for mode '$PR_CHBOOT_MODE'" "$ERR_TITLE"
 		CHBOOT_URL="$PR_DIRECT_URL_IMG"
 	else
 		CHBOOT_URL=""
