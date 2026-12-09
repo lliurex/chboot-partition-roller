@@ -112,7 +112,9 @@ load_config(){
 get_disk_id(){
 	MOUNT_POINT="$1"
 	ID_TYPE="$2"
-	lsblk -nplo MOUNTPOINT,$ID_TYPE |sed -ne "\%$MOUNT_POINT\s%{s%^.*\s%%;p}"
+	#lsblk -nplo MOUNTPOINT,$ID_TYPE |sed -ne "\%$MOUNT_POINT\s%{s%^.*\s%%;p}"
+	# use findmnt for btrfs compatibility
+	findmnt "$MOUNT_POINT" "$ID_TYPE"
 }
 
 get_uuid(){
