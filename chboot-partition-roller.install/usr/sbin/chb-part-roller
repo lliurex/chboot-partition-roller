@@ -504,6 +504,73 @@ resolve_url(){
 	fi
 }
 
+get_partition_mounts(){
+	FSTAB="$1"
+	RUUID="$2"
+
+	# TODO: Resolve swapfiles management ...
+	#
+	# remove comments and empty lines and parse fstab
+	# Note: the root partition can include multiple mountpoints in case of btrfs with subvolumes
+	cat "$FSTAB" |sed -e "/^#/d;/^\s*$/d" | while read BFS BMP BTYPE BOPTS BDUMP BPASS ; do
+		# we are saving (only) root partition, so preserve (only) lines in that partition
+		if echo "$BMP" |grep -q "^/" && [ "$(findmnt "$BMP" -no UUID)" = "$RUUID" ] ; then
+			echo "MOUNT: $BMP $BTYPE $BOPTS $BDUMP $BPASS"
+		fi
+	done
+}
+
+get_mount_line(){
+	FSTAB="$1"
+	MPOINT="$2"
+	sed -ne "\%^[^\s]\+\s\+${MPOINT}\s%{=}" "$FSTAB"
+}
+
+check_mount(){
+	FSTAB="$1"
+	MPOINT="$2"
+	NLINE="$(get_mount_line "$FSTAB" "$MPOINT")"
+	if [ "$NLINE" ] ; then
+	fi	
+}
+
+
+fs_is_btrfs(){
+        d="$1"
+        if [ "$(stat -f --format=%T $d)" = "btrfs" ] ; then
+                return 0
+        fi
+        return 1
+}
+
+image_dump(){
+	f="$1"
+	t="${f##*.}"
+	case "$t" in
+		zst)
+			CMD=zstdcat
+			;;
+		gz)
+			CMD=zcat
+			;;
+		xz)
+			CMD=xzcat
+			;;
+		*)
+			CMD=cat
+	esac
+	$CMD "$f"
+}
+
+image_is_btrfs(){
+	f="$1"
+	if image_dump "$f" | LANG=C partclone.info -s - -L /dev/null 2>&1 |grep -q "^File system:\s*BTRFS$" ; then
+		return 0
+	fi
+	return 1
+}
+
+
 ############
 ### main ###
 ############
