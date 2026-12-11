@@ -114,7 +114,7 @@ get_disk_id(){
 	ID_TYPE="$2"
 	#lsblk -nplo MOUNTPOINT,$ID_TYPE |sed -ne "\%$MOUNT_POINT\s%{s%^.*\s%%;p}"
 	# use findmnt for btrfs compatibility
-	findmnt "$MOUNT_POINT" "$ID_TYPE"
+	findmnt "$MOUNT_POINT" -no "$ID_TYPE"
 }
 
 get_uuid(){
@@ -506,7 +506,7 @@ resolve_url(){
 
 get_partition_mounts(){
 	FSTAB="$1"
-	RUUID="$2"
+	RUUID="$(get_uuid "/")"
 
 	# TODO: Resolve swapfiles management ...
 	#
@@ -520,17 +520,49 @@ get_partition_mounts(){
 	done
 }
 
+gen_info_file(){
+	# at this moment, file contains only mount points
+	get_partition_mounts /etc/fstab
+}
+
 get_mount_line(){
+	# return line number of fstab file for the required mountpoint (if present)
 	FSTAB="$1"
 	MPOINT="$2"
 	sed -ne "\%^[^\s]\+\s\+${MPOINT}\s%{=}" "$FSTAB"
 }
 
-check_mount(){
+update_mount_line(){
+	# do necessary changes in the target fstab
+	# to meet image requeriments
+	#
+	# Target fstab and UUID
 	FSTAB="$1"
-	MPOINT="$2"
-	NLINE="$(get_mount_line "$FSTAB" "$MPOINT")"
+	UUID="$2"
+	shift
+
+	# image mount entry
+	MMP="$2"
+	MTYPE="$3"
+       	MOPTS="$4"
+       	MDUMP="$5"
+       	MPASS="$6"
+
+	NLINE="$(get_mount_line "$FSTAB" "$MMP")"
 	if [ "$NLINE" ] ; then
+		#read the line and update if needed
+		sed -ne "${NLINE}p" $FSTAB |while read BMP BTYPE BOPTS BDUMP BPASS; do
+			# update fstab if filesystem type has been changed or image is BTRFS
+			# (btrfs mounts are determined by the image not the original target system)
+			if [ "$MTYPE" = "btrfs" ] || [ "$BTYPE" != "$MTYPE" ] ; then
+				# use options from image
+				sed -i "${NLINE}s%\s.*$%\t$MMP\t$MTYPE\t$MOPTS\t$MDUMP\t$MPASS%" "$FSTAB"
+			fi
+		done
+
+	else
+		# add mountpoint to fstab
+		sed -i "\$aUUID=$UUID\t$MMP\t$MTYPE\t$MOPTS\t$MDUMP\t$MPASS" "$FSTAB"
 	fi	
 }
 
