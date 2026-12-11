@@ -649,7 +649,7 @@ case "$ACTION" in
 		;;
 	check)
 		check_files "$CFG_NAME" || error_msg "Error in test!"
-		echo "Test OK"
+		#echo "Test OK"
 		;;
 	freedata)
 		for d in data boot ; do
