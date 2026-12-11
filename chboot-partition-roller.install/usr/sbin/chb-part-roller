@@ -177,7 +177,7 @@ gen_grub_cfg(){
 	CHBOOT_PATH="$(echo "${CHBOOT_DIR#$BOOT_MOUNT_POINT}" |sed -e "s%/$%%")"
 	[ "$CHBOOT_PATH" ] || error_msg "CHBOOT path not found"
 
-	echo "Generate grub.cfg ..."
+	echo "Generate grub.cfg ..." >&2
 	# mkdir -p "$BOOT_DIR/grub"
 	#GRUB_CFG="$BOOT_DIR/grub/grub.cfg"
 	#GRUB_CFG="$BOOT_DIR/grub.cfg"
@@ -215,10 +215,10 @@ chboot_entry(){
         #. /etc/grub.d/00_header
 
 	cat <<EOF
-set timeout=10
+#set timeout=10
 #search --no-floppy --fs-uuid --set=chboot ${CHBOOT_UUID}
 
-menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --id "$CFG_NAME" --class lliurex --class gnu-linux --class gnu --class os \$menuentry_id_option 'gnulinux-${KERNEL_VERSION}-advanced-${ROOT_UUID}' {
+menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --id $CFG_NAME --class lliurex --class gnu-linux --class gnu --class os \$menuentry_id_option 'gnulinux-${KERNEL_VERSION}-advanced-${ROOT_UUID}' {
         # recordfail
         # load_video
         # gfxmode \$linux_gfx_mode
@@ -453,7 +453,7 @@ install_grub(){
 }
 
 check_files(){
-	$CFG_NAME="$1"
+	CFG_NAME="$1"
         #CHBOOT_IMG_NAME="$2"
        	#CHBOOT_URL="$3"
 	
