@@ -65,7 +65,7 @@ warning_msg(){
 		shift
 	fi
 	MSG_TXT="$1"
-	Echo "${MSG_TIT}: $MSG_TXT" >&2
+	echo "${MSG_TIT}: $MSG_TXT" >&2
 }
 
 error_msg(){
