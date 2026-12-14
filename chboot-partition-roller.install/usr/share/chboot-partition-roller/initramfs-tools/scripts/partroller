@@ -21,6 +21,7 @@ export chbmnt="/chboot"
 export efimnt="/boot/efi"
 export CHB_NCURSES=""
 export CHB_MODE="restore"
+export CHB_NO_HASH=""
 
 # Parse chboot specific command line options
 # outside functions to create global vars
@@ -55,6 +56,9 @@ for x in $(cat /proc/cmdline); do
                 ;;
         chb.ncurses) 
                 CHB_NCURSES="-N"
+                ;;
+        chb.nohash) 
+                CHB_NO_HASH="Y"
                 ;;
         esac
 done
@@ -406,7 +410,18 @@ chboot_mount_root(){
 	if [ "$CHB_MODE" = "save" ] ; then
 		chboot_save_image "$ROOT" || panic "Error restoring image file!!!"
 		echo ""
-		echo "$ROOT partition saved as $CHB_IMG_FILE"
+		echo "OK: $ROOT partition saved as $CHB_IMG_FILE"
+		if [ "$CHB_NO_HASH" ] ; then
+			echo "sha256 checksum file generation disabled, skipping"
+		else
+			echo "Generating sh256 checksum file ..."
+			sha256sum "$CHB_IMG_FILE" > "${CHB_IMG_FILE}.sha256"
+
+			if [ -s "${CHB_IMG_FILE}.sha256" ] ; then
+				echo "OK: sha256 checksum file generated."
+			fi
+		fi
+		echo ""
 		echo "Press [ENTER] to reboot"
 		read a
 		chboot_reboot
