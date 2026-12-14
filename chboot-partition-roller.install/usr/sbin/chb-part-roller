@@ -233,7 +233,7 @@ chboot_entry(){
 #set timeout=10
 #search --no-floppy --fs-uuid --set=chboot ${CHBOOT_UUID}
 
-menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --id $CFG_NAME --class lliurex --class gnu-linux --class gnu --class os \$menuentry_id_option 'gnulinux-${KERNEL_VERSION}-advanced-${ROOT_UUID}' {
+menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --id $CFG_NAME --class lliurex --class gnu-linux --class gnu --class os  {
         # recordfail
         # load_video
         # gfxmode \$linux_gfx_mode
