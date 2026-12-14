@@ -22,6 +22,7 @@ export efimnt="/boot/efi"
 export CHB_NCURSES=""
 export CHB_MODE="restore"
 export CHB_NO_HASH=""
+export CHB_COMP_SETTINGS=""
 
 # Parse chboot specific command line options
 # outside functions to create global vars
@@ -59,6 +60,9 @@ for x in $(cat /proc/cmdline); do
                 ;;
         chb.nohash) 
                 CHB_NO_HASH="Y"
+                ;;
+        chb.compsettings) 
+                CHB_COMP_SETTINGS=${x#chb.compsettings=}
                 ;;
         esac
 done
@@ -256,33 +260,34 @@ local_device_setup()
 	DEV="${real_dev}"
 }
 
-chboot_gzip(){
-	gzip > "$1"
-}
-
 chboot_compression_cmd(){
 	IMAGE_NAME="$1"
 	COMPRESS_MODE="$2"
 	CTYPE="$(echo "$IMAGE_NAME" |sed -e "s%\.parts$%%;s%^.*\.%%")"
+
 	case "$CTYPE" in
 		gz)
-			CMD="chboot_gzip"
+			CMD="gzip"
+			COPTIONS=""
 			UNCMD="gzip -cd"
 			;;
 		xz)
-			CMD="xz -9e -c"
+			CMD="xz -c"
+			COPTIONS="-9e"
 			#UNCMD="xz --decompress -c"
 			UNCMD="xzcat"
 			;;
 		*)
 			# default is zstd
-			CMD="zstd -19 -T0"
+			CMD="zstd"
+			COPTIONS="-19 -T0"
 			#UNCMD="zstd -dcf"
 			UNCMD="zstdcat"
 		;;
 	esac
 	if [ "$COMPRESS_MODE" = "compress" ]; then
-		echo "$CMD"
+		[ -z "$CHB_COMP_SETTINGS" ] || COPTIONS="$CHB_COMP_SETTINGS"
+		echo "$CMD $COPTIONS"
 	else
 		echo "$UNCMD"
 	fi		
