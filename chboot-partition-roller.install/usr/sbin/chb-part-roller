@@ -37,6 +37,7 @@ CHBOOT_MODE="restore-from-file"
 CHBOOT_TITLE=
 CHBOOT_IMG_NAME=
 CHBOOT_URL=
+CHBOOT_IMG_FILE=
 
 CHBOOT_INITRD_PREFIX="initrd_partroller.img"
 
@@ -57,10 +58,23 @@ die(){
 	exit 1
 }
 
+warning_msg(){
+	MSG_TIT="Warning"
+	if [ "$2" ] ; then
+		MSG_TIT="$1"
+		shift
+	fi
+	MSG_TXT="$1"
+	Echo "${MSG_TIT}: $MSG_TXT" >&2
+}
+
 error_msg(){
 	MSG_TIT="Error"
+	if [ "$2" ] ; then
+		MSG_TIT="$1"
+		shift
+	fi
 	MSG_TXT="$1"
-	[ -z "$2" ] || MSG_TIT="$2"
 	die "${MSG_TIT}: $MSG_TXT"
 }
 
@@ -88,6 +102,7 @@ load_config(){
 	ERR_TITLE="Invalid configuration file $CFG_NAME"
 	[ "$PR_IMAGE_FILENAME" ] || error_msg "empty <PR_IMAGE_FILENAME>" "$ERR_TITLE"
 	CHBOOT_IMG_NAME="$PR_IMAGE_FILENAME"
+	CHBOOT_IMG_FILE="/chboot/lliurex-chboot/imgs/$CHBOOT_IMG_NAME"
 
 	# use current values
 	[ -z "$PR_CHBOOT_MODE" ] || CHBOOT_MODE="$PR_CHBOOT_MODE"
@@ -462,9 +477,10 @@ check_files(){
 
 	if [ "$CHBOOT_MODE" = 'restore-from-file' ] ; then
 		# verifiy presence of the image file
-		IMG_FILE="/chboot/lliurex-chboot/imgs/$CHBOOT_IMG_NAME"
-		[ -r "$IMG_FILE" ] || return 1
-
+		[ -r "$CHBOOT_IMG_FILE" ] || return 1
+		for t in "info" "sha256" ; do
+			[ -r "${CHBOOT_IMG_FILE}.$t" ] || warning_msg("Image $t file not present")
+		done
 	fi
 	# TODO: include a network test
 	return 0
@@ -526,7 +542,7 @@ gen_info_file(){
 }
 
 get_mount_line(){
-	# return line number of fstab file for the required mountpoint (if present)
+	# return line number in fstab file for the required mountpoint (if present)
 	FSTAB="$1"
 	MPOINT="$2"
 	sed -ne "\%^[^\s]\+\s\+${MPOINT}\s%{=}" "$FSTAB"
@@ -566,6 +582,15 @@ update_mount_line(){
 	fi	
 }
 
+update_target_fstab(){
+	INFO_FILE="$1"
+	FSTAB="$2"
+	ROOT_UUID="$(get_uuid "/")"
+
+	sed -ne "/^MOUNT:/p" "$INFO_FILE" | while read  PRE BMP BTYPE BOPTS BDUMP BPASS; do
+		update_mount_line "$FSTAB" "$ROOT_UUID" "$BMP" "$BTYPE" "$BOPTS" "$BDUMP" "$BPASS"
+	done
+}
 
 fs_is_btrfs(){
         d="$1"
@@ -633,19 +658,39 @@ load_config "$CFG_NAME"
 
 case "$ACTION" in
 	mkinitrd)
+		warning_msg "part-roller" "Generating boot files ..."
 		install_boot_files "$CHBOOT_BASE_DIR/boot" || error_msg "Unable to install vmlinuz and initrd files in $CHBOOT_BASE_DIR/boot"
 		;;
 	gengrub)
+		warning_msg "part-roller" "Generating grub.cfg file ..."
 		gen_grub_cfg "$CFG_NAME" "$CHBOOT_BASE_DIR" "$CHBOOT_IMG_NAME" "$CHBOOT_URL" || error_msg "Unable to generate grub.cfg file in $CHBOOT_BASE_DIR"
 		;;
 	installgrub)
 		install_grub "$CHBOOT_BASE_DIR/boot" || error_msg "Unable to install grub in $CHBOOT_BASE_DIR"
 		;;
 	saveusers)
-		save_users "$CHBOOT_BASE_DIR/data" || error_msg "Unable to save local users info to $CHBOOT_BASE_DIR/data"
+		if [ "$CHBOOT_MODE" != "save-to-file" ] ; then
+			warning_msg "part-roller" "Saving local users info ..."
+			save_users "$CHBOOT_BASE_DIR/data" || error_msg "Unable to save local users info to $CHBOOT_BASE_DIR/data"
+		fi
 		;;
 	savefiles)
-		save_files "$FILE_LIST_FILE" "$CHBOOT_BASE_DIR/data"
+		INFO_FILE="${CHBOOT_IMG_FILE}.info"
+		if [ "$CHBOOT_MODE" = "save-to-file" ] ; then
+			# generate image info file
+			warning_msg "part-roller" "Generating image info file: $INFO_FILE ..."
+			gen_info_file > "$INFO_FILE"
+		else
+			# save target files
+			save_files "$FILE_LIST_FILE" "$CHBOOT_BASE_DIR/data"
+			# update fstab from info file if present
+			if [ -r "$INFO_FILE" ] ; then
+				FSTAB="$CHBOOT_BASE_DIR/data/saved-files/etc/fstab"
+				warning_msg "part-roller" "Generating image info file: $INFO_FILE ..."
+			else
+				warning_msg "Image info file not present. /etc/fstab not updated"
+			fi
+		fi
 		;;
 	check)
 		check_files "$CFG_NAME" || error_msg "Error in test!"
