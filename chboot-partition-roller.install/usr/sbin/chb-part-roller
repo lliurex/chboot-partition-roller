@@ -479,7 +479,7 @@ check_files(){
 		# verifiy presence of the image file
 		[ -r "$CHBOOT_IMG_FILE" ] || return 1
 		for t in "info" "sha256" ; do
-			[ -r "${CHBOOT_IMG_FILE}.$t" ] || warning_msg("Image $t file not present")
+			[ -r "${CHBOOT_IMG_FILE}.$t" ] || warning_msg "Image $t file not present
 		done
 	fi
 	# TODO: include a network test
