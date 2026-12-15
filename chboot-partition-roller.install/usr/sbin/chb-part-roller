@@ -38,6 +38,7 @@ CHBOOT_TITLE=
 CHBOOT_IMG_NAME=
 CHBOOT_URL=
 CHBOOT_IMG_FILE=
+CHBOOT_GRUB_CMDLINE=
 
 CHBOOT_INITRD_PREFIX="initrd_partroller.img"
 
@@ -96,6 +97,7 @@ load_config(){
         PR_USER_BLACKLIST=
 	PR_GROUP_BLACKLIST=
 	PR_SYS_USERS_LIST=
+	PR_GRUB_CMDLINE=
 	. $CFG_FILE
 
 	# checks
@@ -122,6 +124,8 @@ load_config(){
 	[ -z "$PR_USERS_BLACKLIST" ] || USERS_BLACK_LIST="$PR_USERS_BLACKLIST"
 	[ -z "$PR_GROUP_BLACKLIST" ] || GROUPS_BLACK_LIST="$PR_GROUP_BLACKLIST"
 	[ -z "$PR_SYS_USERS_LIST" ]  || SPECIAL_USERS="$PR_SYS_USERS_LIST"
+
+	CHBOOT_GRUB_CMDLINE="$PR_GRUB_CMDLINE"
 }
 
 get_disk_id(){
@@ -243,7 +247,7 @@ menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --id $CFG_NAME --class lliurex -
         insmod ext2
         search --no-floppy --fs-uuid --set=root ${CHBOOT_UUID}
         echo    'Loading Linux ${KERNEL_VERSION} for CHBOOT part-roller ${CFG_NAME} ...'
-	linux   (\$chboot)${BOOT_PATH}/vmlinuz-${KERNEL_VERSION} root=PARTUUID=${ROOT_PARTUUID} ro boot=partroller chb.ncurses chb.uuid=${ROOT_UUID} chb.efi=UUID=${EFI_UUID} chb.dev=UUID=${CHBOOT_UUID} chb.dir=${CHBOOT_PATH} chb.imgdir=${CHBOOT_IMG_PATH} $CHBOOT_IMG_OPTION $CHBOOT_MODE_OPTION $CHBOOT_URL_OPTION net.ifnames=0 rw $vt_handoff
+	linux   (\$chboot)${BOOT_PATH}/vmlinuz-${KERNEL_VERSION} root=PARTUUID=${ROOT_PARTUUID} ro boot=partroller chb.ncurses chb.uuid=${ROOT_UUID} chb.efi=UUID=${EFI_UUID} chb.dev=UUID=${CHBOOT_UUID} chb.dir=${CHBOOT_PATH} chb.imgdir=${CHBOOT_IMG_PATH} $CHBOOT_IMG_OPTION $CHBOOT_MODE_OPTION $CHBOOT_URL_OPTION $CHBOOT_GRUB_CMDLINE net.ifnames=0 rw $vt_handoff
         echo    'Loading initial ramdisk ...'
 	initrd  (\$chboot)${BOOT_PATH}/${CHBOOT_INITRD}
 }
