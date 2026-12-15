@@ -1,4 +1,4 @@
-chboot-partition-roller (0.5.2) noble; urgency=medium
+chboot-partition-roller (0.5.2) jammy; urgency=medium
 
   * fixed gzip compression.
 
