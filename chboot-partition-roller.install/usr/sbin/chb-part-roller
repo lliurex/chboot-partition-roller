@@ -482,6 +482,17 @@ check_files(){
 	if [ "$CHBOOT_MODE" = 'restore-from-file' ] ; then
 		# verifiy presence of the image file
 		[ -r "$CHBOOT_IMG_FILE" ] || return 1
+
+		# verifiy presence of the hash file
+		HASH_FILE="${CHBOOT_IMG_FILE}.sha256"
+		if [ -r "$HASH_FILE" ] ; then
+			CDIR="$(pwd)"
+			cd "$(dirname ""${CHBOOT_IMG_FILE}")"
+			rc=0
+			sha256sum -c "$HASH_FILE" || rc=$?
+			cd "$CDIR"
+			[ $rc -eq 0 ] || return 1
+		fi
 		for t in "info" "sha256" ; do
 			[ -r "${CHBOOT_IMG_FILE}.$t" ] || warning_msg "Image $t file not present"
 		done
@@ -541,7 +552,14 @@ get_partition_mounts(){
 }
 
 gen_info_file(){
-	# at this moment, file contains only mount points
+	# write root filesystem type
+	echo "ROOTFSTYPE: $(findmnt -no FSTYPE /)"
+
+	# write current rootflags if any
+	ROOTFLAGS="$(cat /proc/cmdline |tr " " "\n" |sed -ne "/^rootflags=/p")"
+	[ -z "$ROOTFLAGS" ] || echo "ROOTFLAGS: $ROOTFLAGS"
+
+	# write ROOT MOUNT POINTS
 	get_partition_mounts /etc/fstab
 }
 
