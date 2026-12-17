@@ -366,12 +366,6 @@ chboot_restore(){
 	echo "TERM: $TERM"
 	$CAT_CMD "$IMAGE_FILE" |$UNCOMPRESS_CMD |partclone.restore $CHB_NCURSES -I -C -d -s - -o $DEST_PART || rc=$?
 
-	#clean and resize
-	[ $rc -ne 0 ] || e2fsck -f $DEST_PART || rc=$?
-	[ $rc -ne 0 ] || resize2fs $DEST_PART || rc=$?
-
-	#restore UUID
-	[ $rc -ne 0 ] || echo "y" |tune2fs -f -U "$DEST_UUID" "$DEST_PART" || rc=$?
 	return $rc
 }
 
@@ -438,11 +432,40 @@ chboot_mount_root(){
 
 	chboot_restore "$CHB_IMG_FILE" "$ROOT" || panic "Error restoring image file!!!"
 
-	# Get root filesystem type and mount root
+	# Get root filesystem type
+	ROOTFSTYPE="$(get_fstype "${ROOT}")"
+
+	if [ "$ROOTFSTYPE" = "btrfs" ] ; then
+		FS_CHECK="btrfs check"
+		FS_RESIZE="resize2fs"
+		FS_TUNE="btrfstune -f -U"
+	else
+		FS_CHECK="e2fsck -f"
+		FS_RESIZE="resize2fs"
+		FS_TUNE="tune2fs -f -U"
+	fi
+
+	#clean
+	$FS_CHECK $DEST_PART || panic "Error cleaning root partition!"
+
+	#restore UUID
+	echo "y" |$FS_TUNE "$DEST_UUID" "$DEST_PART" || panic "Error setting UUID in root partition!"
+
+	#resize if not btrfs
+	if [ "$ROOTFSTYPE" != "btrfs" ] ; then
+		$FS_RESIZE  $DEST_PART || panic "Error resizing root partition"
+	fi
+
+	# mount root
 	ROOTFSTYPE="$(get_fstype "${ROOT}")"
 	mount ${roflag} -t "${ROOTFSTYPE}"  ${ROOTFLAGS} "${ROOT}" "${rootmnt?}"
        	mountroot_status="$?"
        	[ $mountroot_status -eq 0 ] || panic "Error mounting root partition!"
+
+	#resize if btrfs
+	if [ "$ROOTFSTYPE" = "btrfs" ] ; then
+		$FS_RESIZE $rootmnt || panic "Error resizing root partition"
+	fi
 
 	# Mount efi partition
        	local_device_setup "${CHB_EFI}" "EFI partition"
