@@ -1,4 +1,4 @@
-chboot-partition-roller (0.6) jammy; urgency=medium
+chboot-partition-roller (0.5.3) jammy; urgency=medium
 
   * Added resolve option in chb-part-roller to provide DNS resolution
     of PR_DIRECT_URL_IMG at 'prepare'. This feature allows to use
@@ -11,9 +11,20 @@ chboot-partition-roller (0.6) jammy; urgency=medium
   * Manage .sha256 file from the partition image file to verify integrity.
   * Include rootflags in grub configuration.
   * Improve preserved files when restoring image.
-  * Fixed gzip compression in 'save-to-file' mode.
 
  -- Luis Garcia Gisbert <luisgg@gmail.com>  Thu, 17 Dec 2026 12:31:13 +0100
+
+chboot-partition-roller (0.5.2) jammy; urgency=medium
+
+  * fixed gzip compression.
+
+ -- Raul Rodrigo Segura <raurodse@gmail.com>  Tue, 15 Dec 2026 09:38:16 +0100
+
+chboot-partition-roller (0.5.1) jammy; urgency=medium
+
+  * Remove grub parameter. Now only have one id
+
+ -- Raul Rodrigo Segura <raurodse@gmail.com>  Tue, 15 Dec 2026 09:29:45 +0100
 
 chboot-partition-roller (0.5) jammy; urgency=medium
 
