@@ -223,6 +223,8 @@ PR_DIRECT_URL_IMG   -> image file URL to restore partition from network (optiona
                        Enclose url between () to force DNS resolution BEFORE booting in chboot mode
                        Leave it blank to disable direct network restore feature.
 
+PR_GRUB_CMDLINE     -> additional grub options to add to 'linux command line'.
+
 ```
 
 #### Saved files

@@ -38,6 +38,8 @@ CHBOOT_TITLE=
 CHBOOT_IMG_NAME=
 CHBOOT_URL=
 CHBOOT_IMG_FILE=
+CHBOOT_GRUB_CMDLINE=
+CHBOOT_ROOT_FLAGS=
 
 CHBOOT_INITRD_PREFIX="initrd_partroller.img"
 
@@ -96,6 +98,7 @@ load_config(){
         PR_USER_BLACKLIST=
 	PR_GROUP_BLACKLIST=
 	PR_SYS_USERS_LIST=
+	PR_GRUB_CMDLINE=
 	. $CFG_FILE
 
 	# checks
@@ -122,6 +125,8 @@ load_config(){
 	[ -z "$PR_USERS_BLACKLIST" ] || USERS_BLACK_LIST="$PR_USERS_BLACKLIST"
 	[ -z "$PR_GROUP_BLACKLIST" ] || GROUPS_BLACK_LIST="$PR_GROUP_BLACKLIST"
 	[ -z "$PR_SYS_USERS_LIST" ]  || SPECIAL_USERS="$PR_SYS_USERS_LIST"
+
+	CHBOOT_GRUB_CMDLINE="$PR_GRUB_CMDLINE"
 }
 
 get_disk_id(){
@@ -243,7 +248,7 @@ menuentry '${CHBOOT_TITLE} (${KERNEL_VERSION})' --id $CFG_NAME --class lliurex -
         insmod ext2
         search --no-floppy --fs-uuid --set=root ${CHBOOT_UUID}
         echo    'Loading Linux ${KERNEL_VERSION} for CHBOOT part-roller ${CFG_NAME} ...'
-	linux   (\$chboot)${BOOT_PATH}/vmlinuz-${KERNEL_VERSION} root=PARTUUID=${ROOT_PARTUUID} ro boot=partroller chb.ncurses chb.uuid=${ROOT_UUID} chb.efi=UUID=${EFI_UUID} chb.dev=UUID=${CHBOOT_UUID} chb.dir=${CHBOOT_PATH} chb.imgdir=${CHBOOT_IMG_PATH} $CHBOOT_IMG_OPTION $CHBOOT_MODE_OPTION $CHBOOT_URL_OPTION net.ifnames=0 rw $vt_handoff
+	linux   (\$chboot)${BOOT_PATH}/vmlinuz-${KERNEL_VERSION} root=PARTUUID=${ROOT_PARTUUID} ${CHBOOT_ROOT_FLAGS} ro boot=partroller chb.ncurses chb.uuid=${ROOT_UUID} chb.efi=UUID=${EFI_UUID} chb.dev=UUID=${CHBOOT_UUID} chb.dir=${CHBOOT_PATH} chb.imgdir=${CHBOOT_IMG_PATH} $CHBOOT_IMG_OPTION $CHBOOT_MODE_OPTION $CHBOOT_URL_OPTION $CHBOOT_GRUB_CMDLINE net.ifnames=0 rw $vt_handoff
         echo    'Loading initial ramdisk ...'
 	initrd  (\$chboot)${BOOT_PATH}/${CHBOOT_INITRD}
 }
@@ -478,6 +483,18 @@ check_files(){
 	if [ "$CHBOOT_MODE" = 'restore-from-file' ] ; then
 		# verifiy presence of the image file
 		[ -r "$CHBOOT_IMG_FILE" ] || return 1
+
+		# verifiy presence of the hash file
+		HASH_FILE="${CHBOOT_IMG_FILE}.sha256"
+		if [ -r "$HASH_FILE" ] ; then
+			warning_msg "part-roller" "Checking image file hash checksum ..."
+			CDIR="$(pwd)"
+			cd "$(dirname "${CHBOOT_IMG_FILE}")"
+			rc=0
+			sha256sum -c "$HASH_FILE" || rc=$?
+			cd "$CDIR"
+			[ $rc -eq 0 ] || return 1
+		fi
 		for t in "info" "sha256" ; do
 			[ -r "${CHBOOT_IMG_FILE}.$t" ] || warning_msg "Image $t file not present"
 		done
@@ -537,8 +554,21 @@ get_partition_mounts(){
 }
 
 gen_info_file(){
-	# at this moment, file contains only mount points
+	# write root filesystem type
+	echo "ROOTFSTYPE: $(findmnt -no FSTYPE /)"
+
+	# write current rootflags if any
+	ROOTFLAGS="$(cat /proc/cmdline |tr " " "\n" |sed -ne "/^rootflags=/p")"
+	[ -z "$ROOTFLAGS" ] || echo "ROOTFLAGS: $ROOTFLAGS"
+
+	# write ROOT MOUNT POINTS
 	get_partition_mounts /etc/fstab
+}
+
+get_root_flags(){
+	INFO_IMG_FILE="$1"
+	LABEL="ROOTFLAGS:"
+	sed -ne "/^${LABEL}/{s%^$LABEL\s\+%%;p}" "$INFO_IMG_FILE"
 }
 
 get_mount_line(){
@@ -583,11 +613,11 @@ update_mount_line(){
 }
 
 update_target_fstab(){
-	INFO_FILE="$1"
+	INFO_IMG_FILE="$1"
 	FSTAB="$2"
 	ROOT_UUID="$(get_uuid "/")"
 
-	sed -ne "/^MOUNT:/p" "$INFO_FILE" | while read  PRE BMP BTYPE BOPTS BDUMP BPASS; do
+	sed -ne "/^MOUNT:/p" "$INFO_IMG_FILE" | while read  PRE BMP BTYPE BOPTS BDUMP BPASS; do
 		update_mount_line "$FSTAB" "$ROOT_UUID" "$BMP" "$BTYPE" "$BOPTS" "$BDUMP" "$BPASS"
 	done
 }
@@ -655,6 +685,7 @@ CHBOOT_BASE_DIR="/chboot/lliurex-chboot/srcs/$2"
 load_config "$CFG_NAME"
 [ -d "$CHBOOT_BASE_DIR" ] || error_msg "chboot directory $CHBOOT_BASE_DIR not found"
 
+INFO_IMG_FILE="${CHBOOT_IMG_FILE}.info"
 
 case "$ACTION" in
 	mkinitrd)
@@ -663,6 +694,14 @@ case "$ACTION" in
 		;;
 	gengrub)
 		warning_msg "part-roller" "Generating grub.cfg file ..."
+		if [ "$CHBOOT_MODE" != "save-to-file" ] ; then
+			if [ -r "$INFO_IMG_FILE" ] ; then
+				warning_msg "part-roller" "Reading ROOTFLAGS from info file ..."
+				CHBOOT_ROOT_FLAGS="$(get_root_flags "$INFO_IMG_FILE")"
+			else
+				warning_msg "Image info file not present. NO ROOTFLAGS detected."
+			fi
+		fi
 		gen_grub_cfg "$CFG_NAME" "$CHBOOT_BASE_DIR" "$CHBOOT_IMG_NAME" "$CHBOOT_URL" || error_msg "Unable to generate grub.cfg file in $CHBOOT_BASE_DIR"
 		;;
 	installgrub)
@@ -675,20 +714,20 @@ case "$ACTION" in
 		fi
 		;;
 	savefiles)
-		INFO_FILE="${CHBOOT_IMG_FILE}.info"
 		if [ "$CHBOOT_MODE" = "save-to-file" ] ; then
 			# generate image info file
-			warning_msg "part-roller" "Generating image info file: $INFO_FILE ..."
-			gen_info_file > "$INFO_FILE"
+			warning_msg "part-roller" "Generating image info file: $INFO_IMG_FILE ..."
+			gen_info_file > "$INFO_IMG_FILE"
 		else
 			# save target files
 			save_files "$FILE_LIST_FILE" "$CHBOOT_BASE_DIR/data"
 			# update fstab from info file if present
-			if [ -r "$INFO_FILE" ] ; then
+			if [ -r "$INFO_IMG_FILE" ] ; then
 				FSTAB="$CHBOOT_BASE_DIR/data/saved-files/etc/fstab"
-				warning_msg "part-roller" "Generating image info file: $INFO_FILE ..."
+				warning_msg "part-roller" "Updating $FSTAB ..."
+				update_target_fstab "$INFO_IMG_FILE" "$FSTAB"
 			else
-				warning_msg "Image info file not present. /etc/fstab not updated"
+				warning_msg "Image info file not present. /etc/fstab file will be copied with no changes."
 			fi
 		fi
 		;;
