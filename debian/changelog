@@ -1,4 +1,4 @@
-chboot-partition-roller (0.5.3) jammy; urgency=medium
+chboot-partition-roller (0.5.3) noble; urgency=medium
 
   * Added resolve option in chb-part-roller to provide DNS resolution
     of PR_DIRECT_URL_IMG at 'prepare'. This feature allows to use
