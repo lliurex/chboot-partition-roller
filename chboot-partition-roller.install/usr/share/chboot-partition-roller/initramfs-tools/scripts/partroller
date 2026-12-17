@@ -414,7 +414,10 @@ chboot_mount_root(){
 			echo "sha256 checksum file generation disabled, skipping"
 		else
 			echo "Generating sh256 checksum file ..."
+			PWD="$(pwd)"
+			cd "${chbmnt}/${CHB_IMG_DIR}"
 			sha256sum "$CHB_IMG_FILE" > "${CHB_IMG_FILE}.sha256"
+			cd "$PWD"
 
 			if [ -s "${CHB_IMG_FILE}.sha256" ] ; then
 				echo "OK: sha256 checksum file generated."
@@ -437,7 +440,7 @@ chboot_mount_root(){
 
 	if [ "$ROOTFSTYPE" = "btrfs" ] ; then
 		FS_CHECK="btrfs check"
-		FS_RESIZE="resize2fs"
+		FS_RESIZE="btrfs filesystem resize max"
 		FS_TUNE="btrfstune -f -U"
 	else
 		FS_CHECK="e2fsck -f"
@@ -464,7 +467,7 @@ chboot_mount_root(){
 
 	#resize if btrfs
 	if [ "$ROOTFSTYPE" = "btrfs" ] ; then
-		$FS_RESIZE $rootmnt || panic "Error resizing root partition"
+		$FS_RESIZE "$rootmnt" || panic "Error resizing root partition"
 	fi
 
 	# Mount efi partition
