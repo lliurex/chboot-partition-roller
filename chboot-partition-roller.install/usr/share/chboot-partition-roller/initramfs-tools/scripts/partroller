@@ -437,7 +437,7 @@ chboot_mount_root(){
 
 	if [ "$ROOTFSTYPE" = "btrfs" ] ; then
 		FS_CHECK="btrfs check"
-		FS_RESIZE="resize2fs"
+		FS_RESIZE="btrfs filesystem resize max"
 		FS_TUNE="btrfstune -f -U"
 	else
 		FS_CHECK="e2fsck -f"
@@ -464,7 +464,7 @@ chboot_mount_root(){
 
 	#resize if btrfs
 	if [ "$ROOTFSTYPE" = "btrfs" ] ; then
-		$FS_RESIZE $rootmnt || panic "Error resizing root partition"
+		$FS_RESIZE "$rootmnt" || panic "Error resizing root partition"
 	fi
 
 	# Mount efi partition
