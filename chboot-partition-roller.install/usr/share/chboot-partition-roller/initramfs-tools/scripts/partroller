@@ -709,7 +709,7 @@ chboot_cp_root_files(){
 			CHOWN_DATA=""
 			if _is_local_user "$u" && _is_local_group "$g" ; then
 				# use 'name' for user and group to force ownership
-				chroot "${rootmnt}" chown ${u}:${g} "${rootmnt}/$F"
+				chroot "${rootmnt}" chown ${u}:${g} "/$F"
 			else
 				# mv to orphan if user or group does not exists
 				TARGET_DIR="${rootmnt}${ORPHAN_DIR}/${F%/.*}"
