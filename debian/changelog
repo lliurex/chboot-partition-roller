@@ -1,3 +1,15 @@
+chboot-partition-roller (0.5.5) noble; urgency=medium
+
+  * Remove unnecessary mount points in target /etc/fstab
+
+ -- Luis Garcia Gisbert <luisgg@gmail.com>  Fri, 18 Dec 2026 10:00:28 +0100
+
+chboot-partition-roller (0.5.4) noble; urgency=medium
+
+  * Experimental support for btrfs
+
+ -- Luis Garcia Gisbert <luisgg@gmail.com>  Thu, 17 Dec 2026 22:57:54 +0100
+
 chboot-partition-roller (0.5.3) noble; urgency=medium
 
   * Added resolve option in chb-part-roller to provide DNS resolution
