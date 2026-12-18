@@ -578,6 +578,12 @@ get_mount_line(){
 	sed -ne "\%^[^\s]\+\s\+${MPOINT}\s%{=}" "$FSTAB"
 }
 
+get_root_mounts(){
+	# get all line numbers in fstab for root device
+	FSTAB="$1"
+	
+}
+
 update_mount_line(){
 	# do necessary changes in the target fstab
 	# to meet image requeriments
@@ -619,6 +625,17 @@ update_target_fstab(){
 
 	sed -ne "/^MOUNT:/p" "$INFO_IMG_FILE" | while read  PRE BMP BTYPE BOPTS BDUMP BPASS; do
 		update_mount_line "$FSTAB" "$ROOT_UUID" "$BMP" "$BTYPE" "$BOPTS" "$BDUMP" "$BPASS"
+	done
+	# validate current mountpoints for root device
+	# when restoring ext4 over btrfs, may be necessary to remove some mountpoints
+	#    Iterate over current root mounts:
+	get_partition_mounts "/etc/fstab"  | while read  PRE BMP BTYPE BOPTS BDUMP BPASS; do
+		# search the mountpoint in image info file 
+		if ! grep -q "^$PRE\s${BMP}\s" "$INFO_IMG_FILE" ; then
+			# 'old' ROOT mount mountpoint not present in partition image , so ... remove it
+			NLINE="$(get_mount_line "$FSTAB" "$BMP")"
+			sed -i -e "${NLINE}d" "$FSTAB"
+		fi
 	done
 }
 
