@@ -19,7 +19,7 @@ image::chboot-part-roller.svg[]
 
 This plugin for lliurex-chboot provides functionality to restore (and save) system partition using partclone and a compressed image file.
 
-The program works in much the same way as the save/restore partition options in clonezilla, but in a fully automated manner. In addition, chboot-partition-roller also reinstalls GRUB and preserves some essential settings and files from the original system to ensure the computer works properly after the image has been installed. Any differences in partition name or size between the image and the installation destination are also handled automatically.
+The program works in much the same way as the save/restore partition options in clonezilla, but in a fully automated manner. In addition, chboot-partition-roller also reinstalls GRUB and preserves some essential settings and files from the original system to ensure the computer works properly after the image has been installed. Differences in partition name or size between the image and the installation destination are also handled automatically.
 
 Partition roller (aka part-roller) uses configuration files (see section 'Configuration' below) to generate chboot entries to provide alternative boot methods that allow to use a partclone image file to restore or save the operating system partition. It can manage different configuration files to provide multiple boot alternatives.
 
@@ -32,6 +32,17 @@ The software generates a custom initrd file (using the actual running kernel) in
 Partition roller is a generic tool to handle partclone images but it does not provide any specific image file by itself. The package includes a main script 'chb-part-roller' for the "low-level" operation but provides also the required hooks to integrate with lliurex-chboot tool. A configuration file must be provided to specify the image file to be used, along with other options to be able to operate part-roller in chboot context. Some examples of configurations for different scenarios are included in the package.
 
 The image file can be generated using the software itself (recommended way), but (almost) any partition image file created with partclone can be used, including existing backup images generated with clonezilla, although you should avoid using different versions of partclone to save and restore the image. In particular, to simplify the installation of LliureX 25, the package 'lliurex25-OEM-part-roller' can be used to download (or copy) a generic LliureX 25 image to upgrade isystems from LliureX 23 OEM instalation.
+
+## Features, limitations and use cases
+
+- UEFI: only UEFI boot is supported. part-roller **can not be used in legacy BIOS systems**
+- Disk partition table: operation of part-roller does not alter the partition table or the size of the partition to be restored.
+- Partition types: part-roller can be used **ONLY** with linux system partitions. Partclone can be used to save/restore almost any kind of disk partition, but part-roller perfoms some additional operations using 'chroot' command in the target partition.
+- File systems: actually, part-roller can manage **ext2/ext3/ext4 and btrfs** file systems because it uses filesystem's specific tools for some operations like resizing. The file type of the image determines the final result of the destination partition after the image has been restored, regardless of the file system on the destination computer.
+- Partition sizes: part-roller resizes filesystem to fit the target partition size, but due to partclone limitations, is **strongly recommended that the size of the destination partition be larger than that of the partition used to create the image**, regardless of the amount of space actually used on the source.
+- Multiple OS, dual boot or multiple partitions: part-roller can save or restore  **ONLY the main/root linux partition**. part-roller overrides only the root partition. The other partitions will not be affected (eg. Windows partitions). The target computer /etc/fstab file is also preserved and modified to meet the details of the restored image. If the target linux installation uses any additional partions (eg. separate home partition), it will still be available after the image has been restored.
+- Boot: Boot order or other EFI configurations are not modified directly by part-roller, but grub is reinstalled in destination partition after restore, so , as a result, the entries on the EFI disk partition may be modified.
+- Local users and files: part-roller preserves critical files of target computer (including lliurex-auto-upgrade tags). Local users credentials and group information is also restored after partclone operation (ee the configuration section below for details).
 
 ## Saved files and settings from original system
 
