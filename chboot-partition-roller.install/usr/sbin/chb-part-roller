@@ -297,13 +297,23 @@ fi
 EOF
 }
 
+boot_initrd_file(){
+	echo "${CHBOOT_INITRD_PREFIX}-$(uname -r)"
+}
+
+boot_vmlinuz_file(){
+	BOOT_DIR="$1"
+	echo "vmlinuz-$(uname -r)"
+}
+
 install_boot_files(){
 	BOOT_DIR="$1"
 	#echo "Create initrd and copy kernel to chboot boot dir ..."
 	rc=0
 	mkdir -p "$BOOT_DIR"
-	mkinitramfs -d "$INITRAMFS_DIR"  -o $BOOT_DIR/${CHBOOT_INITRD_PREFIX}-$(uname -r) || rc=$?
-	[ $rc -ne 0 ] || cp /boot/vmlinuz-$(uname -r) $BOOT_DIR/ || ec=$?
+	BOOT_INITRD="$BOOT_DIR/$(boot_initrd_file)"
+	mkinitramfs -d "$INITRAMFS_DIR" -o "$BOOT_INITRD" || rc=$?
+	[ $rc -ne 0 ] || cp "/boot/$(boot_vmlinuz_file)" $BOOT_DIR/ || rc=$?
 	return $rc
 }
 
@@ -477,8 +487,10 @@ check_files(){
         #CHBOOT_IMG_NAME="$2"
        	#CHBOOT_URL="$3"
 	
-	# TODO: test grub file, kernel image and initrd file
-	#
+	# test grub.cfg kernel image and initrd file
+	for f in "$(boot_initrd_file)" "$(boot_vmlinuz_file)" "grub.cfg" ; do
+		[ -r "$CHBOOT_BASE_DIR/boot/$f" ] || error_msg "$f file not found"
+	done
 
 	if [ "$CHBOOT_MODE" = 'restore-from-file' ] ; then
 		# verifiy presence of the image file
